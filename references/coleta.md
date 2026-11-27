@@ -10,7 +10,15 @@ Use a ferramenta mais barata que resolve. Testado em novembro de 2026.
 |---|---|---|
 | Preços da busca | 1º Chrome: abra `https://lista.mercadolivre.com.br/<termo-com-hifens>` e use `get_page_text`. 2º (reserva) `firecrawl_scrape` na mesma URL, com `formats: ["query"]`, pedindo título, preço, frete grátis e link dos 10 primeiros | O Firecrawl é instável (cerca de 5 créditos por tentativa) e não mostra quantos venderam |
 | Mais barato primeiro | Acrescente `_OrderId_PRICE` no fim da URL da busca | Útil para achar o piso |
-| Quantos venderam | Abra a página do produto no navegador do vendedor (Claude in Chrome) e procure "+X vendidos" ou "X vendidos" | No Firecrawl, a página de produto cai num CAPTCHA |
+| Quantos venderam | **Na própria busca**, no Chrome logado: cada card mostra "+X vendidos" e a nota. Não precisa abrir produto por produto | No Firecrawl, a página de produto cai num CAPTCHA |
+
+**Extração rápida no Chrome:** a página demora para montar (o `get_page_text` pode vir vazio). Espere uns 2 segundos e rode no `javascript_tool` (até uns 8 itens por vez, porque respostas longas são cortadas):
+
+```js
+[...document.querySelectorAll('li.ui-search-layout__item')].slice(0,8).map((li,i)=>{const t=li.innerText.replace(/\s+/g,' ');const title=((li.querySelector('h3')||{}).innerText||'').slice(0,45);const vend=(t.match(/\+[\d.]+(mil)? vendidos/)||[''])[0];const cur=li.querySelector('.poly-price__current .andes-money-amount');return `${i+1}. ${title} | ${cur?cur.innerText.replace(/\s+/g,''):''} | ${vend}`}).join('\n')
+```
+
+O preço mostrado pode ser o do Pix ou de uma "Oferta do dia". Anote isso quando aparecer.
 | "Você recebe" | No editar anúncio do vendedor (Chrome), ao lado do preço. Ou na lista de anúncios do projeto (ver meu-negocio.md) | É o número mais importante: já desconta a comissão, a tarifa fixa e o frete |
 | Loja oficial ou Full | Na busca ou na página: selo "Loja oficial" ou o raio "FULL" | Concorrente com Full ou loja oficial é mais difícil de bater |
 
